@@ -20,12 +20,31 @@ A technical and financial proposal that asks whether a BVG electric bus depot in
 - Bidirectional chargers cost **30% more per kW**, only about **€41M (+6%)** on top of an electrification programme that is already mandated.
 - B2G adds system value: peak shaving, deferred grid upgrades, and up to about **101 t CO₂ a day** avoided by replacing fossil peaker plants.
 
+## Project finance extension
+
+The proposal assessed CAPEX, OPEX and revenue but did not model financing or tax. `analysis/project_finance.py` adds a project-finance view of the **€41M bidirectional premium** as a stand-alone investment:
+
+- **Net arbitrage margin**: peak sale price minus the cost of recharging (night price ÷ round-trip efficiency) minus battery-wear cost. The proposal's revenue is gross.
+- **Debt**: one tranche per installation year (2025, 2027, 2030), interest-only grace period, then annuity repayment; DSCR each year.
+- **Tax**: straight-line depreciation, loss carry-forward, tax-deductible interest, and an optional investment tax credit.
+- **Returns**: project NPV and IRR (unlevered), equity NPV and IRR (levered), payback, and the tax credit needed for NPV = 0.
+
+| Base case (adjustable in the demo) | Net margin | Gross margin (as in proposal) |
+|---|---:|---:|
+| Project NPV at 6% WACC | −€2.8M | +€34.3M |
+| Project IRR | 4.2% | 24.3% |
+| Minimum DSCR (60% debt, 4.5%, 10 years) | 1.46× | 3.27× |
+| Tax credit for NPV = 0 | 8.3% of CAPEX | 0% |
+
+Assumptions beyond the proposal (efficiency 90%, battery wear €50/MWh, O&M 3%/yr, tax 30%, 15-year life, financing terms) are labelled in the demo and can be changed there. The page's JavaScript model (`docs/assets/finance.js`) is a port of the Python and was checked to match it.
+
 ## Live demo
 
 The [interactive demo](https://billrizecondor.github.io/ev/) includes:
 - a 24-hour depot timeline showing when buses charge, discharge and are on the road
 - fleet roll-out, CAPEX and OPEX charts
 - a scenario explorer with sliders for charging price and the share of the fleet discharging
+- a project-finance model with NPV, IRR, debt service (DSCR), tax and an investment tax credit, plus a sensitivity tornado and year-by-year cash flows
 - the full sensitivity matrix from the report
 - the financial model code, loaded directly from this repo
 

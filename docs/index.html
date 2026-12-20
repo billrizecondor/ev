@@ -33,6 +33,26 @@
     .phase::before { counter-increment: ph; content: "Phase " counter(ph); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--warm); }
     .phase b { display: block; margin: 6px 0 4px; font-size: 17px; }
     .phase span { color: var(--muted); font-size: 14px; }
+    .fin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .fin-grid { grid-template-columns: 1fr; } }
+    .fin-grid fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px 14px; margin: 0; min-width: 0; }
+    .fin-grid legend { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding: 0 6px; }
+    .fin-grid .control { min-width: 0; margin-top: 8px; }
+    .src { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+    .src.p { background: var(--accent-soft); color: var(--accent); }
+    .src.a { background: color-mix(in srgb, var(--faint) 18%, var(--surface)); color: var(--muted); }
+    .fin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .fin-actions button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .fin-actions button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .kpis6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 18px; }
+    .kpis6 .stat .value { font-size: 24px; }
+    .kpis6 .stat .value.neg { color: var(--s8); }
+    .kpis6 .stat .value.pos { color: var(--s6); }
+    .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .glossary div { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; background: var(--surface); }
+    .glossary b { display: block; margin-bottom: 2px; }
+    .glossary span { font-size: 14px; color: var(--muted); }
+    .cf-table td, .cf-table th { white-space: nowrap; font-size: 13px; padding: 6px 8px; }
   </style>
 </head>
 <body>
@@ -54,6 +74,7 @@
       <div class="meta"><span><b>Team</b> Billriz Condor, Carlos Andrés Villamar Martínez, Kien Long van Ho</span><span><b>Supervisor</b> Bence Bróní Bereczk</span></div>
       <div class="btns">
         <a class="btn primary" href="#explorer">Run the scenarios</a>
+        <a class="btn" href="#finance">Project finance</a>
         <a class="btn" href="https://github.com/billrizecondor/ev/blob/main/Final%20Technical%20Proposal%20for%20Vehicle-to-Grid%20Integration%20of%20Berlin%C2%B4s%20Electric%20Bus%20Fleet%20(1).pdf">Read the proposal (PDF)</a>
         <a class="btn" href="#code">See the code</a>
       </div>
@@ -119,6 +140,49 @@
       </div>
     </section>
 
+    <section id="finance">
+      <div class="wrap">
+        <div class="sec-head"><h2>Project finance: is the upgrade bankable?</h2><p>An extension of the proposal, which did not model financing or tax. The €41M bidirectional premium is treated as a stand-alone investment, as if held in a project company, and tested for <b>NPV</b>, <b>IRR</b>, <b>debt service</b> and the effect of an <b>investment tax credit</b>. Values tagged <span class="src p">proposal</span> come from the report; <span class="src a">assumption</span> values are my additions and can be changed.</p></div>
+        <div class="card">
+          <div class="fin-grid" id="finControls"></div>
+          <div class="fin-actions">
+            <button type="button" id="finBase" aria-pressed="true">Base case (net margin)</button>
+            <button type="button" id="finGross" aria-pressed="false">Gross revenue, as in the proposal</button>
+          </div>
+          <div class="kpis6" id="finKpis"></div>
+          <p class="note" id="finNote"></p>
+        </div>
+        <div class="grid2" style="margin-top:18px">
+          <div class="card">
+            <h3>Cash available for debt service vs. debt service</h3>
+            <p class="note">€ millions per year. Hover a year for its DSCR (debt service coverage ratio).</p>
+            <div class="legend" id="cfLegend"></div>
+            <div class="chart-box"><canvas id="cfChart" aria-label="Bar chart of cash flow available for debt service and debt service by year"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>What drives project NPV?</h3>
+            <p class="note">Change in NPV (€M) when each input moves by the step shown, all else at the current setting.</p>
+            <div class="legend" id="tornLegend"></div>
+            <div class="chart-box"><canvas id="tornChart" aria-label="Tornado chart of project NPV sensitivity"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <details><summary>Year-by-year cash flow statement (€ thousands)</summary><div class="table-wrap" id="cfTable"></div></details>
+        </div>
+        <div class="card">
+          <h3>The concepts behind the numbers</h3>
+          <div class="glossary" style="margin-top:12px">
+            <div><b>NPV</b><span>Net present value: all future cash flows discounted at the cost of capital (WACC) minus the investment. Above zero, the project creates value.</span></div>
+            <div><b>IRR</b><span>Internal rate of return: the discount rate at which NPV is zero. Project IRR uses unlevered cash flows; equity IRR uses cash left after debt service.</span></div>
+            <div><b>Debt service &amp; DSCR</b><span>Interest plus principal repaid each year. DSCR = cash available for debt service ÷ debt service; lenders typically require at least about 1.2–1.3.</span></div>
+            <div><b>Investment tax credit</b><span>A credit (or grant) worth a share of CAPEX. Here it is treated as cash in the year of investment; the break-even value is the credit that brings NPV to zero.</span></div>
+            <div><b>Depreciation &amp; tax</b><span>CAPEX is written off straight-line, which lowers taxable income. Losses are carried forward, and interest is tax-deductible for the levered case.</span></div>
+            <div><b>Net vs. gross margin</b><span>Each MWh sold must be bought back at night and wears the batteries, so the margin is the sale price minus recharge cost ÷ efficiency minus degradation cost.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section>
       <div class="wrap">
         <div class="sec-head"><h2>Key findings</h2></div>
@@ -126,6 +190,7 @@
           <div class="finding"><b>Arbitrage alone doesn't pay back</b><span>Selling energy at peaks can't recover the full cost of bidirectional chargers. That's expected for a public operator that isn't run for profit.</span></div>
           <div class="finding"><b>A small premium for a big upgrade</b><span>Bidirectional chargers cost 30% more per kW, which adds only about €41M (+6%) to a €699M electrification programme.</span></div>
           <div class="finding"><b>Benefit rises from 16–21% to 22–33%</b><span>Discharging revenue of €29–58M over 2025–2030 lifts the benefit in OPEX well above what smart charging achieves on its own.</span></div>
+          <div class="finding"><b>Bankable with modest support</b><span>On net margins the premium earns about 4% IRR (NPV −€2.8M at 6%). Debt is comfortably serviceable, and a tax credit of about 8% of CAPEX closes the gap.</span></div>
           <div class="finding"><b>Value for the whole grid</b><span>A 1,250-bus fleet could avoid up to about 101 t of CO₂ a day by replacing fossil peaker plants. It can also defer transformer and grid upgrades.</span></div>
         </div>
       </div>
@@ -160,10 +225,15 @@
 
     <section id="code">
       <div class="wrap">
-        <div class="sec-head"><h2>How it's calculated</h2><p>This Python model rebuilds the CAPEX and bus O&amp;M figures from the proposal's assumptions, then runs the full charging-price × discharge-availability sensitivity matrix. The explorer above uses the same equations.</p></div>
+        <div class="sec-head"><h2>How it's calculated</h2><p>The first Python model rebuilds the CAPEX and bus O&amp;M figures from the proposal's assumptions, then runs the full charging-price × discharge-availability sensitivity matrix. The explorer above uses the same equations.</p></div>
         <div class="card">
           <div class="code-head"><code>analysis/b2g_financial_model.py</code><a href="https://github.com/billrizecondor/ev/blob/main/analysis/b2g_financial_model.py">Open on GitHub →</a></div>
           <div class="code"><pre id="codeView">Loading…</pre></div>
+        </div>
+        <div class="card">
+          <div class="code-head"><code>analysis/project_finance.py</code><a href="https://github.com/billrizecondor/ev/blob/main/analysis/project_finance.py">Open on GitHub →</a></div>
+          <p class="note">The project-finance extension: cash-flow waterfall, debt schedule, tax with loss carry-forward, NPV and IRR. The page runs a JavaScript port of it (<code>assets/finance.js</code>), tested to match the Python results.</p>
+          <div class="code"><pre id="codeView2">Loading…</pre></div>
         </div>
       </div>
     </section>
@@ -178,6 +248,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="assets/demo.js"></script>
+  <script src="assets/finance.js"></script>
   <script>
   (async function () {
     const { chart, fmt, axes, css } = Demo;
@@ -297,6 +368,139 @@
     refresh();
 
     Demo.loadCode('codeView', 'ev', 'analysis/b2g_financial_model.py');
+    Demo.loadCode('codeView2', 'ev', 'analysis/project_finance.py');
+
+    // ================= project finance =================
+    const fin = await (await fetch('data/b2g_finance.json')).json();
+    const DEF = fin.defaults;
+    const A = { ...DEF };
+    const pctF = (v) => (v * 100).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%';
+    const irrF = (v) => v === null ? 'n/a' : (v * 100).toFixed(1) + '%';
+    // [key, label, min, max, step, format, source]
+    const FIELDS = {
+      Revenue: [
+        ['discharge_price', 'Peak sale price', 50, 300, 5, (v) => '€' + v + '/MWh', 'p'],
+        ['recharge_price', 'Night recharge price', 0, 90, 5, (v) => '€' + v + '/MWh', 'p'],
+        ['round_trip_eff', 'Round-trip efficiency', 0.75, 1, 0.01, pctF, 'a'],
+        ['degradation', 'Battery wear cost', 0, 120, 5, (v) => '€' + v + '/MWh', 'a'],
+        ['fleet_share', 'Fleet discharging at peaks', 0.05, 0.4, 0.01, pctF, 'p'],
+        ['escalation', 'Margin growth after 2030', 0, 0.05, 0.005, pctF, 'a'],
+      ],
+      'Costs & tax': [
+        ['om_pct', 'O&M (% of CAPEX per year)', 0, 0.1, 0.005, pctF, 'a'],
+        ['tax_rate', 'Tax rate', 0, 0.4, 0.01, pctF, 'a'],
+        ['dep_years', 'Depreciation period', 5, 20, 1, (v) => v + ' years', 'a'],
+        ['itc_pct', 'Investment tax credit', 0, 0.4, 0.01, pctF, 'a'],
+        ['life_years', 'Project life (from 2025)', 8, 25, 1, (v) => v + ' years', 'a'],
+      ],
+      Financing: [
+        ['wacc', 'Discount rate (WACC)', 0.02, 0.12, 0.0025, pctF, 'a'],
+        ['cost_of_equity', 'Cost of equity', 0.04, 0.18, 0.005, pctF, 'a'],
+        ['gearing', 'Debt share (gearing)', 0, 0.85, 0.05, pctF, 'a'],
+        ['interest', 'Interest rate', 0.01, 0.1, 0.0025, pctF, 'a'],
+        ['tenor', 'Loan tenor', 3, 20, 1, (v) => v + ' years', 'a'],
+        ['grace', 'Grace period (interest only)', 0, 5, 1, (v) => v + ' years', 'a'],
+      ],
+    };
+    const allFields = Object.values(FIELDS).flat();
+    document.getElementById('finControls').innerHTML = Object.entries(FIELDS).map(([grp, fs]) =>
+      `<fieldset><legend>${grp}</legend>${fs.map(([k, l, mn, mx, st, , src]) =>
+        `<label class="control"><span>${l}<span class="src ${src}">${src === 'p' ? 'proposal' : 'assumption'}</span></span><output id="fo-${k}"></output>
+         <input type="range" id="fi-${k}" min="${mn}" max="${mx}" step="${st}"></label>`).join('')}</fieldset>`).join('');
+
+    const eurM = (v) => (v < 0 ? '−' : '') + '€' + Math.abs(v / 1e6).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'M';
+    const syncFin = () => allFields.forEach(([k, , , , , f]) => { document.getElementById('fi-' + k).value = A[k]; document.getElementById('fo-' + k).textContent = f(A[k]); });
+    const runFin = (a = A) => B2GFinance.run(m, a);
+
+    function drawKpis() {
+      const r = runFin();
+      const tiles = [
+        ['Project NPV', eurM(r.project_npv), r.project_npv >= 0 ? 'pos' : 'neg', 'at ' + pctF(A.wacc) + ' WACC'],
+        ['Project IRR', irrF(r.project_irr), r.project_irr !== null && r.project_irr >= A.wacc ? 'pos' : 'neg', 'unlevered, after tax'],
+        ['Equity IRR', irrF(r.equity_irr), r.equity_irr !== null && r.equity_irr >= A.cost_of_equity ? 'pos' : 'neg', 'vs ' + pctF(A.cost_of_equity) + ' cost of equity'],
+        ['Minimum DSCR', r.min_dscr === null ? 'no debt' : r.min_dscr.toFixed(2) + '×', r.min_dscr === null || r.min_dscr >= 1.25 ? 'pos' : 'neg', 'average ' + (r.avg_dscr === null ? '–' : r.avg_dscr.toFixed(2) + '×')],
+        ['Payback', r.payback_year === null ? 'not within life' : String(r.payback_year), '', 'cumulative project cash flow ≥ 0'],
+        ['Break-even tax credit', pctF(r.breakeven_itc), '', 'of CAPEX for NPV = 0'],
+      ];
+      document.getElementById('finKpis').innerHTML = tiles.map(([l, v, c, s]) => `<div class="stat"><div class="label">${l}</div><div class="value ${c}">${v}</div><div class="sub">${s}</div></div>`).join('');
+      const g = runFin({ ...A, recharge_price: 0, degradation: 0 });
+      const isGross = A.recharge_price === 0 && A.degradation === 0;
+      document.getElementById('finNote').textContent = `Premium €${(r.premium / 1e6).toFixed(2)}M, installed with the fleet roll-out (2025, 2027, 2030). ` +
+        (isGross ? 'This is the gross view: no recharge or battery-wear cost, as in the proposal. ' : `For comparison, with the proposal's gross revenue (no recharge or wear cost) project NPV would be ${eurM(g.project_npv)} and IRR ${irrF(g.project_irr)}. `) +
+        'Lenders typically look for a minimum DSCR of about 1.2–1.3×.';
+      return r;
+    }
+
+    function cfLegend() {
+      const s = Demo.series();
+      document.getElementById('cfLegend').innerHTML = [['Cash available for debt service (CFADS)', s[0]], ['Debt service', s[1]]].map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+      document.getElementById('tornLegend').innerHTML = [['Input lower', s[0]], ['Input higher', s[1]]].map(([l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('');
+    }
+    cfLegend(); document.addEventListener('themechange', cfLegend);
+
+    const cfChart = chart('cfChart', ({ series }) => {
+      const r = runFin();
+      const bar = (label, key, color) => ({ label, data: r.rows.map((x) => x[key] / 1e6), backgroundColor: color, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', maxBarThickness: 14 });
+      return {
+        type: 'bar',
+        data: { labels: r.rows.map((x) => x.year), datasets: [bar('CFADS', 'cfads', series[0]), bar('Debt service', 'debt_service', series[1])] },
+        options: {
+          scales: axes({ x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 9 } }, y: { ticks: { callback: (v) => '€' + v + 'M' } } }),
+          plugins: { tooltip: { callbacks: {
+            label: (c) => ` ${c.dataset.label}: €${c.raw.toFixed(2)}M`,
+            footer: (it) => { const row = r.rows[it[0].dataIndex]; return row.dscr === null ? 'No debt service' : 'DSCR ' + row.dscr.toFixed(2) + '×'; },
+          } } },
+        },
+      };
+    });
+
+    // tornado: NPV when each input steps down / up
+    const STEPS = [
+      ['discharge_price', 'Peak sale price ±20%', (v, d) => v * (1 + 0.2 * d)],
+      ['degradation', 'Battery wear cost ±20%', (v, d) => v * (1 + 0.2 * d)],
+      ['recharge_price', 'Recharge price ±20%', (v, d) => v * (1 + 0.2 * d)],
+      ['fleet_share', 'Fleet discharging ±20%', (v, d) => v * (1 + 0.2 * d)],
+      ['wacc', 'WACC ±1 pp', (v, d) => v + 0.01 * d],
+      ['om_pct', 'O&M ±1 pp', (v, d) => Math.max(0, v + 0.01 * d)],
+      ['tax_rate', 'Tax rate ±5 pp', (v, d) => v + 0.05 * d],
+      ['escalation', 'Margin growth ±1 pp', (v, d) => Math.max(0, v + 0.01 * d)],
+    ];
+    const tornChart = chart('tornChart', ({ series }) => {
+      const base = runFin().project_npv;
+      const rows = STEPS.map(([k, label, f]) => {
+        const lo = runFin({ ...A, [k]: f(A[k], -1) }).project_npv, hi = runFin({ ...A, [k]: f(A[k], 1) }).project_npv;
+        return { label, lo: (lo - base) / 1e6, hi: (hi - base) / 1e6 };
+      }).sort((a, b) => Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo));
+      const ds = (label, key, color) => ({ label, data: rows.map((r) => [0, r[key]]), backgroundColor: color, borderSkipped: false, borderRadius: 3, maxBarThickness: 14, grouped: false });
+      return {
+        type: 'bar',
+        data: { labels: rows.map((r) => r.label), datasets: [ds('Input lower', 'lo', series[0]), ds('Input higher', 'hi', series[1])] },
+        options: {
+          indexAxis: 'y',
+          scales: axes({ x: { grid: { color: css('--grid'), drawTicks: false }, border: { display: false }, ticks: { callback: (v) => (v > 0 ? '+' : '') + v + 'M' }, title: { display: true, text: 'Change in project NPV (€M) from ' + eurM(base) } },
+                         y: { grid: { display: false }, border: { color: css('--line') } } }),
+          plugins: { tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${c.raw[1] >= 0 ? '+' : '−'}€${Math.abs(c.raw[1]).toFixed(2)}M` } } },
+        },
+      };
+    });
+
+    function drawCfTable() {
+      const r = runFin(), k = (v) => Math.round(v / 1e3).toLocaleString('en-US');
+      const cols = [['capex', 'CAPEX'], ['gross_revenue', 'Gross revenue'], ['energy_cost', 'Recharge cost'], ['wear', 'Battery wear'], ['revenue', 'Net margin'], ['om', 'O&M'],
+        ['depreciation', 'Depreciation'], ['interest', 'Interest'], ['principal', 'Principal'], ['tax_levered', 'Tax'], ['itc', 'Tax credit'], ['cfads', 'CFADS'], ['dscr', 'DSCR'], ['project_cf', 'Project CF'], ['equity_cf', 'Equity CF']];
+      document.getElementById('cfTable').innerHTML = '<table class="cf-table"><thead><tr><th>Year</th>' + cols.map(([, l]) => `<th class="num">${l}</th>`).join('') + '</tr></thead><tbody>' +
+        r.rows.map((row) => '<tr><td>' + row.year + '</td>' + cols.map(([c]) => `<td class="num">${c === 'dscr' ? (row.dscr === null ? '–' : row.dscr.toFixed(2)) : k(row[c])}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+    }
+
+    function refreshFin() { syncFin(); drawKpis(); cfChart.update(); tornChart.update(); drawCfTable(); }
+    allFields.forEach(([k]) => document.getElementById('fi-' + k).addEventListener('input', (e) => {
+      A[k] = +e.target.value;
+      ['finBase', 'finGross'].forEach((id) => document.getElementById(id).setAttribute('aria-pressed', 'false'));
+      refreshFin();
+    }));
+    document.getElementById('finBase').addEventListener('click', (e) => { Object.assign(A, DEF); refreshFin(); e.target.setAttribute('aria-pressed', 'true'); document.getElementById('finGross').setAttribute('aria-pressed', 'false'); });
+    document.getElementById('finGross').addEventListener('click', (e) => { Object.assign(A, DEF, { recharge_price: 0, degradation: 0 }); refreshFin(); e.target.setAttribute('aria-pressed', 'true'); document.getElementById('finBase').setAttribute('aria-pressed', 'false'); });
+    refreshFin();
   })();
   </script>
 </body>
