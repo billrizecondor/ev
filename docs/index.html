@@ -48,10 +48,6 @@
     .kpis6 .stat .value { font-size: 24px; }
     .kpis6 .stat .value.neg { color: var(--s8); }
     .kpis6 .stat .value.pos { color: var(--s6); }
-    .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .glossary div { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; background: var(--surface); }
-    .glossary b { display: block; margin-bottom: 2px; }
-    .glossary span { font-size: 14px; color: var(--muted); }
     .cf-table td, .cf-table th { white-space: nowrap; font-size: 13px; padding: 6px 8px; }
   </style>
 </head>
@@ -142,7 +138,7 @@
 
     <section id="finance">
       <div class="wrap">
-        <div class="sec-head"><h2>Project finance: is the upgrade bankable?</h2><p>An extension of the proposal, which did not model financing or tax. The €41M bidirectional premium is treated as a stand-alone investment, as if held in a project company, and tested for <b>NPV</b>, <b>IRR</b>, <b>debt service</b> and the effect of an <b>investment tax credit</b>. Values tagged <span class="src p">proposal</span> come from the report; <span class="src a">assumption</span> values are my additions and can be changed.</p></div>
+        <div class="sec-head"><h2>Project finance: is the upgrade bankable?</h2></div>
         <div class="card">
           <div class="fin-grid" id="finControls"></div>
           <div class="fin-actions">
@@ -168,17 +164,6 @@
         </div>
         <div class="card">
           <details><summary>Year-by-year cash flow statement (€ thousands)</summary><div class="table-wrap" id="cfTable"></div></details>
-        </div>
-        <div class="card">
-          <h3>The concepts behind the numbers</h3>
-          <div class="glossary" style="margin-top:12px">
-            <div><b>NPV</b><span>Net present value: all future cash flows discounted at the cost of capital (WACC) minus the investment. Above zero, the project creates value.</span></div>
-            <div><b>IRR</b><span>Internal rate of return: the discount rate at which NPV is zero. Project IRR uses unlevered cash flows; equity IRR uses cash left after debt service.</span></div>
-            <div><b>Debt service &amp; DSCR</b><span>Interest plus principal repaid each year. DSCR = cash available for debt service ÷ debt service; lenders typically require at least about 1.2–1.3.</span></div>
-            <div><b>Investment tax credit</b><span>A credit (or grant) worth a share of CAPEX. Here it is treated as cash in the year of investment; the break-even value is the credit that brings NPV to zero.</span></div>
-            <div><b>Depreciation &amp; tax</b><span>CAPEX is written off straight-line, which lowers taxable income. Losses are carried forward, and interest is tax-deductible for the levered case.</span></div>
-            <div><b>Net vs. gross margin</b><span>Each MWh sold must be bought back at night and wears the batteries, so the margin is the sale price minus recharge cost ÷ efficiency minus degradation cost.</span></div>
-          </div>
         </div>
       </div>
     </section>
